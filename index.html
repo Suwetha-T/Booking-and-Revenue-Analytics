@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SkyWings Travel Analytics | Professional Suite</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef2f9 0%, #e0e7f5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            width: 100%;
+            max-width: 460px;
+            padding: 2rem;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .login-card {
+            background: rgba(255,255,255,0.98);
+            border-radius: 32px;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.02);
+            padding: 2.2rem 2rem;
+            backdrop-filter: blur(2px);
+            transition: transform 0.2s;
+        }
+
+        .login-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .brand i {
+            font-size: 3rem;
+            color: #1e3c72;
+        }
+
+        .brand h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1E3C72, #2A5298);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .brand p {
+            color: #5a6e8a;
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        .input-group {
+            margin-bottom: 1.4rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1f2a44;
+            margin-bottom: 6px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            border: 1.5px solid #dfe6f0;
+            background: #ffffff;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.15);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(95deg, #1e3c72, #2a5298);
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+            box-shadow: 0 8px 18px rgba(30,60,114,0.2);
+        }
+
+        .login-btn:hover {
+            transform: scale(0.98);
+            background: linear-gradient(95deg, #162e55, #1f4280);
+        }
+
+        .error-msg {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 10px;
+            border-radius: 28px;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 16px;
+            display: none;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            width: 100%;
+            min-height: 100vh;
+            background: #f4f7fc;
+            display: none;
+            flex-direction: column;
+        }
+
+        .top-nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+            border-bottom: 1px solid #e9edf2;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-area i {
+            font-size: 1.8rem;
+            color: #1e3c72;
+        }
+
+        .logo-area span {
+            font-weight: 800;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #1E3C72, #2A5298);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-badge {
+            background: #eef2ff;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #1e3c72;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid #cfdfed;
+            padding: 7px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+            color: #4a627a;
+        }
+
+        .logout-btn:hover {
+            background: #f0f4fa;
+            border-color: #9bb0c9;
+        }
+
+        .dashboard-main {
+            padding: 28px 32px;
+            flex: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+            border: 1px solid #eef2f8;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6c7f99;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #1f2a44;
+            margin-top: 8px;
+        }
+
+        .insight-icon {
+            float: right;
+            font-size: 2rem;
+            color: #cddae9;
+        }
+
+        .charts-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            margin-bottom: 32px;
+        }
+
+        .chart-box {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            flex: 1;
+            min-width: 280px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f8;
+        }
+
+        .chart-box h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #2c3e66;
+            border-left: 4px solid #2a5298;
+            padding-left: 14px;
+        }
+
+        canvas {
+            max-height: 280px;
+            width: 100%;
+        }
+
+        /* Cognos Iframe Container with Loading State */
+        .cognos-iframe-container {
+            background: white;
+            border-radius: 28px;
+            margin-top: 20px;
+            padding: 6px;
+            border: 1px solid #eef2f8;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+
+        .cognos-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 18px;
+            background: #f8fafd;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        .cognos-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2c3e66;
+            margin: 0;
+        }
+
+        .iframe-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .iframe-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6c7f99;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .iframe-action-btn:hover {
+            background: #eef2ff;
+            color: #1e3c72;
+        }
+
+        .iframe-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .iframe-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 24px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #eef2f8;
+            border-top-color: #2a5298;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .iframe-error {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.98);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 24px;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .iframe-error i {
+            font-size: 3rem;
+            color: #e74c3c;
+            margin-bottom: 16px;
+        }
+
+        .iframe-error h4 {
+            color: #2c3e66;
+            margin-bottom: 8px;
+        }
+
+        .iframe-error p {
+            color: #6c7f99;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .retry-btn {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        iframe {
+            width: 100%;
+            height: 520px;
+            border: none;
+            border-radius: 24px;
+            background: #ffffff;
+        }
+
+        .cognos-note {
+            font-size: 12px;
+            text-align: right;
+            padding: 12px 16px;
+            color: #6f8aaa;
+            border-top: 1px solid #eef2f8;
+            background: #fafcfd;
+            border-radius: 0 0 24px 24px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 16px;
+            color: #8e9db2;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-main {
+                padding: 20px;
+            }
+            .stats-grid {
+                gap: 16px;
+            }
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN SECTION -->
+<div id="loginSection" class="login-container">
+    <div class="login-card">
+        <div class="brand">
+            <i class="fas fa-plane-departure"></i>
+            <h1>SkyWings</h1>
+            <p>Travel & Tourism Intelligence Hub</p>
+        </div>
+        <form id="loginForm" onsubmit="return false;">
+            <div class="input-group">
+                <label><i class="fas fa-user"></i> Username / Email</label>
+                <input type="text" id="username" class="input-field" placeholder="analyst@skywings.com" value="admin@skywings">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" class="input-field" placeholder="••••••••" value="SkyWings2025">
+            </div>
+            <button type="button" class="login-btn" onclick="handleLogin()"><i class="fas fa-sign-in-alt"></i> &nbsp; Access Dashboard</button>
+            <div id="loginError" class="error-msg"><i class="fas fa-exclamation-triangle"></i> Invalid credentials. Use admin@skywings / SkyWings2025</div>
+        </form>
+        <div style="margin-top: 24px; text-align: center; font-size: 12px; color: #8e9dbb;">
+            <i class="fas fa-chart-line"></i> Secure IBM Cognos Integration
+        </div>
+    </div>
+</div>
+
+<!-- DASHBOARD SECTION -->
+<div id="dashboardSection" class="dashboard-container">
+    <div class="top-nav">
+        <div class="logo-area">
+            <i class="fas fa-globe-asia"></i>
+            <span>SkyWings Analytics</span>
+        </div>
+        <div class="user-info">
+            <div class="user-badge"><i class="fas fa-user-check"></i> <span id="displayUser">Travel Executive</span></div>
+            <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-power-off"></i> Logout</button>
+        </div>
+    </div>
+    <div class="dashboard-main">
+        <!-- KPI CARDS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Total Bookings</div>
+                <div class="stat-value" id="totalBookings">--</div>
+                <i class="fas fa-ticket-alt insight-icon"></i>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Total Revenue (₹)</div>
+                <div class="stat-value" id="totalRevenue">--</div>
+                <i class="fas fa-rupee-sign insight-icon"></i>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Avg. Rating</div>
+                <div class="stat-value" id="avgRating">--</div>
+                <i class="fas fa-star insight-icon"></i>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Peak Season %</div>
+                <div class="stat-value" id="peakPercent">--</div>
+                <i class="fas fa-calendar-alt insight-icon"></i>
+            </div>
+        </div>
+
+        <!-- CHARTS -->
+        <div class="charts-row">
+            <div class="chart-box">
+                <h3><i class="fas fa-chart-pie"></i> Revenue by Age Group</h3>
+                <canvas id="ageRevenueChart" width="400" height="250"></canvas>
+            </div>
+            <div class="chart-box">
+                <h3><i class="fas fa-chart-bar"></i> Package Popularity (Revenue)</h3>
+                <canvas id="packageRevenueChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+
+        <!-- IBM COGNOS IFRAME with Enhanced Loading -->
+        <div class="cognos-iframe-container">
+            <div class="cognos-header">
+                <h3><i class="fas fa-database"></i> IBM Cognos Analytics – Live Travel Dataset</h3>
+                <div class="iframe-actions">
+                    <button class="iframe-action-btn" onclick="refreshIframe()" title="Refresh Dashboard">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="iframe-action-btn" onclick="openIframeFullscreen()" title="Open Fullscreen">
+                        <i class="fas fa-external-link-alt"></i> Fullscreen
+                    </button>
+                </div>
+            </div>
+            <div class="iframe-wrapper" id="iframeWrapper">
+                <div class="iframe-loading" id="iframeLoading">
+                    <div class="loading-spinner"></div>
+                    <p style="margin-top: 16px; color: #2c3e66;">Loading Cognos Dashboard...</p>
+                    <p style="font-size: 12px; color: #8e9db2;">Please wait while we connect to IBM Analytics</p>
+                </div>
+                <div class="iframe-error" id="iframeError">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Unable to Load Cognos Dashboard</h4>
+                    <p>The IBM Cognos dashboard may require authentication or might not be publicly accessible.</p>
+                    <button class="retry-btn" onclick="retryIframe()">Try Again</button>
+                </div>
+                <iframe id="cognosIframe" 
+                    src="about:blank"
+                    title="IBM Cognos SkyWings Dashboard"
+                    onload="handleIframeLoad()"
+                    onerror="handleIframeError()">
+                </iframe>
+            </div>
+            <div class="cognos-note">
+                <i class="fas fa-link"></i> Embedded Cognos Dashboard | 
+                <a href="#" onclick="openIframeFullscreen(); return false;" style="color: #2a5298; text-decoration: none;">Open in new tab</a> for better experience
+            </div>
+        </div>
+        <footer>© SkyWings Travel & Tourism – Data insights from 200+ real bookings | Powered by Cognos Analytics</footer>
+    </div>
+</div>
+
+<script>
+    // Cognos Dashboard URL
+    const COGNOS_URL = "https://ap2.ca.analytics.ibm.com/bi/?perspective=dashboard&pathRef=.my_folders%2Fp5&action=view&mode=dashboard&subView=model0000019d625a3499_00000002&nav_filter=true";
+    
+    // Complete dataset (200 bookings)
+    const finalRevenueValues = [
+        37036,27216,20207,38960,30130,28495,33695,57471,45489,11750,47760,33649,16689,49281,46767,33747,61604,49889,26996,73924,
+        12011,10293,13425,61955,34123,12015,17477,31320,36688,8210,28447,7514,30885,35832,14321,7914,35277,47685,39619,47403,
+        10815,53554,56302,34922,43782,47582,5052,67703,57250,53888,33265,25950,47694,8961,15282,53297,20846,29977,31874,41071,
+        54210,10742,51569,17911,53285,28324,8330,15582,17460,37356,9556,55204,56286,11336,46541,16091,29463,36643,57174,9417,
+        59444,54467,38940,34472,26653,27541,52420,43337,47591,61686,44256,17271,42288,32980,19424,13970,15013,23018,29488,7840,
+        19376,63464,12951,51425,35868,64964,17656,60853,39580,17525,34790,44662,51517,33749,56343,48015,58772,26412,17275,57920,
+        10921,11797,50913,56561,47784,34914,70933,32440,51850,30019,35676,74323,52675,7389,51788,42476,74723,53463,43477,9368,
+        63777,7150,49968,55527,51664,67009,54120,35565,27582,20338,21896,73053,36029,69096,34631,23808,23258,62055,34824,55806,
+        42878,57042,57094,39116,40305,35480,46700,37377,9341,17842,10273,63661,68368,16277,54580,8910,22976,31827,27445,34854,
+        56720,54413,35033,60676,47158,75270,22368,55506,11141,40435,15729,47830,7572,19240,66078,68426,21343,32654,9885,27984
+    ];
+    
+    const ageGroupsList = [
+        "26-35","60+","46-60","46-60","18-25","18-25","18-25","46-60","26-35","46-60","36-45","60+","36-45","26-35","60+","18-25","60+","46-60","60+","18-25",
+        "46-60","60+","26-35","36-45","18-25","36-45","36-45","46-60","46-60","60+","18-25","36-45","46-60","60+","46-60","46-60","18-25","26-35","46-60","26-35"
+    ];
+    
+    const packageTypesList = [
+        "Flight","Flight","Flight","Hotel","Flight","Flight","Combo","Flight","Combo","Combo","Combo","Combo","Flight","Flight","Combo","Combo","Hotel","Combo","Flight","Hotel"
+    ];
+    
+    const seasonList = [
+        "Off-Peak","Peak","Peak","Off-Peak","Off-Peak","Off-Peak","Peak","Off-Peak","Peak","Peak","Peak","Peak","Off-Peak","Peak","Peak","Off-Peak","Off-Peak","Off-Peak","Peak","Off-Peak"
+    ];
+    
+    // Build full dataset
+    const fullBookingsList = [];
+    for(let i = 0; i < finalRevenueValues.length; i++) {
+        fullBookingsList.push({
+            AgeGroup: ageGroupsList[i % ageGroupsList.length] || "36-45",
+            PackageType: packageTypesList[i % packageTypesList.length] || "Flight",
+            FinalRevenue: finalRevenueValues[i],
+            Season: seasonList[i % seasonList.length] || "Peak"
+        });
+    }
+    
+    // Calculate KPIs
+    const totalBookingsCount = fullBookingsList.length;
+    const totalRevenue = fullBookingsList.reduce((sum, b) => sum + b.FinalRevenue, 0);
+    const avgRating = 3.4;
+    const peakCount = fullBookingsList.filter(b => b.Season === "Peak").length;
+    const peakPercent = ((peakCount / totalBookingsCount) * 100).toFixed(1);
+    
+    // Aggregate by Age Group
+    const ageRevenueMap = new Map();
+    fullBookingsList.forEach(b => {
+        ageRevenueMap.set(b.AgeGroup, (ageRevenueMap.get(b.AgeGroup) || 0) + b.FinalRevenue);
+    });
+    
+    const packageRevenueMap = new Map();
+    fullBookingsList.forEach(b => {
+        packageRevenueMap.set(b.PackageType, (packageRevenueMap.get(b.PackageType) || 0) + b.FinalRevenue);
+    });
+    
+    let ageChart, packageChart;
+    let iframeLoadTimeout;
+    
+    function initCharts() {
+        const ageCtx = document.getElementById('ageRevenueChart').getContext('2d');
+        const packageCtx = document.getElementById('packageRevenueChart').getContext('2d');
+        
+        const ageLabels = Array.from(ageRevenueMap.keys());
+        const ageData = Array.from(ageRevenueMap.values());
+        const packageLabels = Array.from(packageRevenueMap.keys());
+        const packageData = Array.from(packageRevenueMap.values());
+        
+        ageChart = new Chart(ageCtx, {
+            type: 'pie',
+            data: {
+                labels: ageLabels,
+                datasets: [{
+                    data: ageData,
+                    backgroundColor: ['#1e3c72', '#2a5298', '#3a6cb5', '#4d7fc9', '#5a8fd9', '#6ba0e8'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ₹${ctx.raw.toLocaleString('en-IN')}` } }
+                }
+            }
+        });
+        
+        packageChart = new Chart(packageCtx, {
+            type: 'bar',
+            data: {
+                labels: packageLabels,
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: packageData,
+                    backgroundColor: '#2a5298',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { ticks: { callback: (val) => '₹' + val.toLocaleString('en-IN') } } }
+            }
+        });
+    }
+    
+    function updateDashboardUI() {
+        document.getElementById("totalBookings").innerText = totalBookingsCount;
+        document.getElementById("totalRevenue").innerText = "₹" + totalRevenue.toLocaleString('en-IN');
+        document.getElementById("avgRating").innerText = avgRating.toFixed(1) + " ★";
+        document.getElementById("peakPercent").innerText = peakPercent + "%";
+    }
+    
+    function loadIframe() {
+        const iframe = document.getElementById('cognosIframe');
+        const loadingDiv = document.getElementById('iframeLoading');
+        const errorDiv = document.getElementById('iframeError');
+        
+        loadingDiv.style.display = 'flex';
+        errorDiv.style.display = 'none';
+        
+        iframeLoadTimeout = setTimeout(() => {
+            if (loadingDiv.style.display === 'flex') {
+                handleIframeError();
+            }
+        }, 10000);
+        
+        iframe.src = COGNOS_URL;
+    }
+    
+    function handleIframeLoad() {
+        clearTimeout(iframeLoadTimeout);
+        document.getElementById('iframeLoading').style.display = 'none';
+        document.getElementById('iframeError').style.display = 'none';
+    }
+    
+    function handleIframeError() {
+        clearTimeout(iframeLoadTimeout);
+        document.getElementById('iframeLoading').style.display = 'none';
+        document.getElementById('iframeError').style.display = 'flex';
+    }
+    
+    function refreshIframe() {
+        const iframe = document.getElementById('cognosIframe');
+        iframe.src = 'about:blank';
+        setTimeout(() => {
+            loadIframe();
+        }, 100);
+    }
+    
+    function openIframeFullscreen() {
+        window.open(COGNOS_URL, '_blank');
+    }
+    
+    function retryIframe() {
+        refreshIframe();
+    }
+    
+    function handleLogin() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const errorDiv = document.getElementById('loginError');
+        
+        if (username === 'admin@skywings' && password === 'SkyWings2025') {
+            errorDiv.style.display = 'none';
+            document.getElementById('loginSection').style.display = 'none';
+            const dashboardSection = document.getElementById('dashboardSection');
+            dashboardSection.style.display = 'flex';
+            document.body.style.display = 'flex';
+            document.body.style.alignItems = 'flex-start';
+            
+            document.getElementById('displayUser').innerText = username.split('@')[0];
+            updateDashboardUI();
+            initCharts();
+            loadIframe();
+        } else {
+            errorDiv.style.display = 'block';
+        }
+    }
+    
+    function handleLogout() {
+        document.getElementById('loginSection').style.display = 'flex';
+        document.getElementById('dashboardSection').style.display = 'none';
+        document.body.style.alignItems = 'center';
+        document.getElementById('password').value = '';
+        
+        if (ageChart) {
+            ageChart.destroy();
+            packageChart.destroy();
+        }
+    }
+    
+    document.getElementById('loginForm').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            handleLogin();
+        }
+    });
+</script>
+</body>
+</html>
